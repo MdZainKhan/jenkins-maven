@@ -3,6 +3,7 @@ pipeline {
 
     environment {
         PATH = "/usr/bin:$PATH"
+        TOMCAT_PATH = "/opt/apache-tomcat-9.0.110"  // ✅ Update this after moving Tomcat
     }
 
     stages {
@@ -17,22 +18,24 @@ pipeline {
                 sh 'mvn -v'
                 sh 'mvn clean package'
 
-                // ✅ Create destination folder before moving WAR
+                // ✅ Ensure the target directory exists
                 sh 'mkdir -p target'
 
-                // ✅ Move WAR from webapp module to root-level target folder
+                // ✅ Move WAR to a standard name for deployment
                 sh 'mv webapp/target/*.war target/myweb.war'
             }
         }
 
-        stage("deploy-in-tomcat") {
+        stage("Deploy in Tomcat") {
             steps {
                 sshagent(['tomcat-new']) {
                     sh """
-                        scp -o StrictHostKeyChecking=no target/myweb.war ec2-user@172.31.5.89:/apache-tomcat-9.0.110/webapps/
+                        # ✅ Upload WAR to Tomcat's webapps directory
+                        scp -o StrictHostKeyChecking=no target/myweb.war ec2-user@172.31.5.89:$TOMCAT_PATH/webapps/
 
-                        ssh admin@172.31.5.89 apache-tomcat-9.0.110/bin/shutdown.sh
-                        ssh admin@172.31.5.89 apache-tomcat-9.0.110/bin/startup.sh
+                        # ✅ Restart Tomcat remotely
+                        ssh -o StrictHostKeyChecking=no ec2-user@172.31.5.89 "$TOMCAT_PATH/bin/shutdown.sh || true"
+                        ssh -o StrictHostKeyChecking=no ec2-user@172.31.5.89 "$TOMCAT_PATH/bin/startup.sh"
                     """
                 }
             }
