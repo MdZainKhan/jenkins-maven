@@ -16,6 +16,11 @@ pipeline {
             steps {
                 sh 'mvn -v'
                 sh 'mvn clean package'
+
+                // ✅ Create destination folder before moving WAR
+                sh 'mkdir -p target'
+
+                // ✅ Move WAR from webapp module to root-level target folder
                 sh 'mv webapp/target/*.war target/myweb.war'
             }
         }
