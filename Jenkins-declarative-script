@@ -26,7 +26,6 @@ pipeline {
                     shh admin@172.31.5.89 apache-tomcat-9.0.110/bin/shutdown.sh
                     shh admin@172.31.5.89 apache-tomcat-9.0.110/bin/startup.sh
                 """
-}
         }
     }
 }
