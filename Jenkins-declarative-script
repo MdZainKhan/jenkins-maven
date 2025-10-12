@@ -11,21 +11,26 @@ pipeline {
                 git branch: 'main', url: 'https://github.com/MdZainKhan/jenkins-maven.git'
             }
         }
+
         stage("Maven build") {
             steps {
-                sh 'mvn -v'            // Optional: verify
+                sh 'mvn -v'
                 sh 'mvn clean package'
-                sh "mv target/*.war target/myweb.war"
+                sh 'mv target/*.war target/myweb.war'
             }
         }
-        stage("deploy-in-tomcat"){
-            sshagent(['tomcat-new']) {
-                sh """
-                    scp -o StrictHostKeyChecking=no target/myweb.war admin@172.31.5.89:apache-tomcat-9.0.110/webapps/
 
-                    shh admin@172.31.5.89 apache-tomcat-9.0.110/bin/shutdown.sh
-                    shh admin@172.31.5.89 apache-tomcat-9.0.110/bin/startup.sh
-                """
+        stage("deploy-in-tomcat") {
+            steps {
+                sshagent(['tomcat-new']) {
+                    sh """
+                        scp -o StrictHostKeyChecking=no target/myweb.war admin@172.31.5.89:apache-tomcat-9.0.110/webapps/
+
+                        ssh admin@172.31.5.89 apache-tomcat-9.0.110/bin/shutdown.sh
+                        ssh admin@172.31.5.89 apache-tomcat-9.0.110/bin/startup.sh
+                    """
+                }
+            }
         }
     }
 }
