@@ -1,21 +1,21 @@
-pipeline{
+pipeline {
     agent any
-    
-    environment{
-        PATH = "apache-maven-3.9.11/bin:$PATH"
+
+    environment {
+        PATH = "/usr/bin:$PATH"
     }
-    
-    stages{
-        stage("Git Checkout"){
-            steps{
+
+    stages {
+        stage("Git Checkout") {
+            steps {
                 git branch: 'main', url: 'https://github.com/MdZainKhan/jenkins-maven.git'
             }
         }
-        stage("Maven build"){
-            steps{
-                sh "mvn clean package"
+        stage("Maven build") {
+            steps {
+                sh 'mvn -v'            // Optional: verify
+                sh 'mvn clean package'
             }
         }
-            
     }
 }
