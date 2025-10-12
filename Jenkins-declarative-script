@@ -2,7 +2,7 @@ pipeline{
     agent any
     
     environment{
-        PATH = "cd apache-maven-3.9.11/bin:$PATH"
+        PATH = "apache-maven-3.9.11/bin:$PATH"
     }
     
     stages{
