@@ -15,7 +15,18 @@ pipeline {
             steps {
                 sh 'mvn -v'            // Optional: verify
                 sh 'mvn clean package'
+                sh "mv target/*.war target/myweb.war"
             }
+        }
+        stage("deploy-in-tomcat"){
+            sshagent(['tomcat-new']) {
+                sh """
+                    scp -o StrictHostKeyChecking=no target/myweb.war admin@172.31.5.89:apache-tomcat-9.0.110/webapps/
+
+                    shh admin@172.31.5.89 apache-tomcat-9.0.110/bin/shutdown.sh
+                    shh admin@172.31.5.89 apache-tomcat-9.0.110/bin/startup.sh
+                """
+}
         }
     }
 }
