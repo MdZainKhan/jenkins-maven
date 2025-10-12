@@ -29,7 +29,7 @@ pipeline {
             steps {
                 sshagent(['tomcat-new']) {
                     sh """
-                        scp -o StrictHostKeyChecking=no target/myweb.war admin@172.31.5.89:apache-tomcat-9.0.110/webapps/
+                        scp -o StrictHostKeyChecking=no target/myweb.war root@172.31.5.89:apache-tomcat-9.0.110/webapps/
 
                         ssh admin@172.31.5.89 apache-tomcat-9.0.110/bin/shutdown.sh
                         ssh admin@172.31.5.89 apache-tomcat-9.0.110/bin/startup.sh
